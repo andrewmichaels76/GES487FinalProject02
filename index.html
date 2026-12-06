@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cicero FD Engine Travel Times</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
+<script type="text/javascript" src="cicerooutline.js"></script>
+<script type="text/javascript" src="ciceroblockgroup65plus.js"></script>
+<script type="text/javascript" src="ciceroblockgrouppre1939.js"></script>
+<script type="text/javascript" src="ciceroschools.js"></script>
+<script type="text/javascript" src="cicerorailroadcrossings.js"></script>
+<style type="text/css">
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+#container { flex: 1; display: flex; min-height: 0; }
+#sidebar {
+width: 300px;
+overflow-y: auto;
+padding: 4px 16px 16px;
+font: 14px/1.5 Arial, sans-serif;
+color: #222;
+background: #f7f7f7;
+border-right: 2px solid #222;
+overflow-wrap: anywhere;
+}
+#sidebar h2 {
+font-size: 16px;
+margin: 16px 0 6px;
+}
+.references p {
+padding-left: 2em;
+text-indent: -2em;
+margin: 0 0 8px;
+}
+#maps {
+flex: 1;
+display: flex;
+gap: 16px;
+min-width: 0;
+padding: 0 16px 16px;
+font: 14px/1.5 Arial, sans-serif;
+color: #222;
+}
+#maps h2 {
+font-size: 18px;
+margin: 16px 0 4px;
+}
+#maps p {
+margin: 0 0 8px;
+min-height: 6em;
+}
+.mapcol {
+flex: 1;
+display: flex;
+flex-direction: column;
+min-width: 0;
+}
+.mapbox {
+flex: 1;
+min-height: 300px;
+border: 2px solid #222;
+}
+h1 {
+margin: 0;
+padding: 10px 16px;
+font: bold 20px Arial, sans-serif;
+text-align: center;
+color: white;
+background: #222;
+}
+.legend {
+padding: 6px 8px;
+line-height: 18px;
+background: rgba(255,255,255,0.9);
+box-shadow: 0 0 15px rgba(0,0,0,0.2);
+border-radius: 5px;
+}
+.legend i {
+width: 18px;
+height: 18px;
+float: left;
+margin-right: 8px;
+opacity: 0.9;
+}
+</style>
+<link rel="icon" href="detective.png" >
+</head>
+<body>
+<h1>The Town of Cicero Select Vulnerabilities with Fire Department 2- and 4-Minute Engine Travel Times</h1>
+<div id="container">
+<div id="sidebar" tabindex="0">
+<p style="text-align: center;">Andrew Michaels<br>Final Project<br>For NEIU G&ES 487<br>Due December 10th, 2026<br>Professor Ting Liu<br>Fall of 2026</p> 
+<h2 style="text-align: center;">ABOUT THIS PROJECT</h2>
+<p><b>Background.</b> Older adults are more likely to die in a fire than any other age group, according to the U.S. Fire Administration. Old houses are a problem too; a lot of homes built before the 1940s were balloon framed, meaning the walls are open from the basement to the attic, so a fire can move from floor to floor fast. Cicero has plenty of both. Most of its homes were built before 1940, and some neighborhoods have a high share of residents over 65. I wanted to see where these overlap and how quickly the fire department's three engines can get there.</p>
+<p><b>Findings.</b> Most of the old housing is in the north half of town. There, about three out of four homes were built in 1939 or earlier, compared to less than one in three in the south half. The northwest corner, between Cermak and Roosevelt, stood out because it has both old housing and the most older adults. The good news is that Engine 1 is close by. Most of that corner is inside its 2-minute area, and all of it is within 4 minutes. With all three engines, the 4-minute areas cover almost the whole town. The spots outside the 2-minute areas are mostly places where few people live, like the rail yard around 27th to 31st Street and the scrap yard, big box stores, and industrial plants on the east side. The one thing that could slow things down is the railroad. Every at-grade crossing in Cicero is on the same line near Cermak Road, right between Engines 1 and 2, so a single train could hold up either engine.</p>
+<p><b>Data and methods.</b> The age and housing numbers come from the Census Bureau's 2020&ndash;2024 American Community Survey, by block group. The travel areas come from Mapbox's Isochrone API. Fire engines running with lights and sirens move faster than regular traffic, so instead of normal drive times I used the ISO/RAND fire engine travel formula (T = 0.65 + 1.7D) to turn 2 and 4 minutes into road distances of 0.79 and 1.97 miles. Four minutes is the NFPA 1710 benchmark for the first engine to arrive. I clipped each area to the Cicero Fire Department's boundary. Keep in mind the areas only show driving. They don't count dispatch, the crew getting out the door, traffic, or waiting on a train.</p>
+<p><b>How to use the maps.</b> Every layer starts off. Click the layer button in the top right corner of either map to turn layers on and off or switch the basemap. Click any shape or icon to see more, and a legend shows up in the bottom left when a layer is on.</p>
+<h2 style="text-align: center;">AI USAGE STATEMENT</h2>
+<p>I used Claude (Anthropic, Opus 5.5) to review my code and suggest improvements for this project. I collected and prepared all of the data myself in QGIS and built the original map from the class labs, including the two choropleth layers, the school and railroad crossing markers, the icons, and the legends. I also wrote the code for the engine travel areas—pulling them from the Mapbox Isochrone API, converting 2 and 4 minutes to road distance with the ISO/RAND formula, and clipping them to the Cicero boundary with Turf.js—and set up the Mapbox basemaps and legends. Claude checked my code against the Mapbox documentation and project guidelines, and suggested making the engine markers keyboard-accessible with alt text. I chose the topic, data, engine locations, travel time method, and layout, wrote the project findings using my own knowledge of Cicero's land use, and tested and edited everything before submitting.</p>
+<h2 style="text-align: center;">REFERENCES</h2>
+<div class="references">
+<p>andinur. (n.d.). <i>Railroad crossing</i> [Icon]. Flaticon. https://www.flaticon.com/free-icon/railroad-crossing_17336891</p>
+<p>Anthropic. (2026). <i>Claude</i> (Opus 5.5) [Large language model]. https://claude.ai</p>
+<p>Brewer, C. A., Harrower, M., &amp; The Pennsylvania State University. (n.d.). <i>ColorBrewer 2.0</i>. https://colorbrewer2.org</p>
+<p>Cook County GIS. (2016). <i>School</i> [Data set]. Cook Central, Cook County Government. Retrieved October 26, 2026, from https://hub.arcgis.com/datasets/a9a2e342397249fd90872765d11aede7_4</p>
+<p>Federal Railroad Administration. (n.d.). <i>Railroad grade crossings</i> [Data set]. U.S. Department of Transportation, Bureau of Transportation Statistics, National Transportation Atlas Database. Retrieved October 26, 2026, from https://geodata.bts.gov/datasets/f51a402931a04fe890a568ef88fb81a6</p>
+<p>graphicmall. (n.d.). <i>Detective</i> [Icon]. Flaticon. https://www.flaticon.com/free-icon/detective_16277064</p>
+<p>Kolesar, P., Walker, W., &amp; Hausner, J. (1975). Determining the relation between fire engine travel times and travel distances in New York City. <i>Operations Research, 23</i>(4), 614&ndash;627. https://doi.org/10.1287/opre.23.4.614</p>
+<p>Leaflet. (2023). <i>Leaflet</i> (Version 1.9.4) [Computer software]. https://leafletjs.com</p>
+<p>Mapbox. (n.d.-a). <i>Isochrone API</i>. Retrieved November 29, 2026, from https://docs.mapbox.com/api/navigation/isochrone/</p>
+<p>Mapbox. (n.d.-b). <i>Mapbox Streets, Mapbox Light, and Mapbox Satellite Streets</i> [Basemaps]. https://www.mapbox.com</p>
+<p>National Fire Protection Association. (2020). <i>NFPA 1710: Standard for the organization and deployment of fire suppression operations, emergency medical operations, and special operations to the public by career fire departments</i>.</p>
+<p>OpenStreetMap contributors. (n.d.). <i>OpenStreetMap</i> [Data set]. https://www.openstreetmap.org</p>
+<p>This Old House. (n.d.). <i>Fire risks with balloon-framed houses</i>. Retrieved November 30, 2026, from https://www.thisoldhouse.com/this-old-house/season-46/westford-historic-renovation/fire-risks-with-balloon-framed-houses</p>
+<p>Three musketeers. (n.d.). <i>School</i> [Icon]. Flaticon. https://www.flaticon.com/free-icon/school_16134010</p>
+<p>Turf.js. (n.d.). <i>Turf.js</i> (Version 7) [Computer software]. https://turfjs.org</p>
+<p>U.S. Census Bureau. (2020). <i>TIGER/Line shapefiles: Block groups, Illinois</i> [Data set]. https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html</p>
+<p>U.S. Census Bureau. (2026). <i>American Community Survey 2020&ndash;2024 5-year estimates: Sex by age (Table B01001) and year structure built (Table B25034), block groups in Cook County, Illinois</i> [Data set]. Retrieved October 26, 2026, from https://data.census.gov</p>
+<p>U.S. Fire Administration. (n.d.). <i>Older adult fire death risk (2014&ndash;2023)</i>. Retrieved November 30, 2026, from https://www.usfa.fema.gov/data-insights/nfirs/archive/death-injury-risk/older-adults.html</p>
+<p>U.S. Fire Administration. (2026). <i>Cicero Fire Department jurisdiction boundary (FD17031251)</i> [Data set]. National Emergency Response Information System. Retrieved October 26, 2026, from Cook Central, Cook County Government, https://hub-cookcountyil.opendata.arcgis.com/</p>
+</div>
+</div>
+<div id="maps">
+<div class="mapcol">
+<h2>Map 1: Vulnerable Populations and Places</h2>
+<p>Block groups with a high percentage of residents age 65+ and of pre-1939 housing, plus school locations. Pre-1939 homes dominate the north half of Cicero, and the northwest corner has both old housing and the highest shares of older adults.</p>
+<div id="map" class="mapbox"></div>
+</div>
+<div class="mapcol">
+<h2>Map 2: Engine Travel Areas</h2>
+<p>2-min areas and NFPA 1710 4-min standard for each engine, with at-grade rail crossings. 4-min areas cover nearly all of Cicero; 2-min gaps are mostly industrial land and the rail yard, and all crossings sit on one line between Engines 1 and 2.</p>
+<div id="map2" class="mapbox"></div>
+</div>
+</div>
+</div>
+<script type="text/javascript">
+var mapboxToken = 'pk.eyJ1IjoiYW5kcmV3bWljaGFlbHM3NiIsImEiOiJjbXgyaWlubmUwZWtpMzBvZXJoMWI3b3I2In0.CVVXj7R4UKrlgypXqSmWzA';
+var mapboxAttribution = '© <a href="https://www.mapbox.com/about/maps/">Mapbox</a> ' +
+'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> ' +
+'<strong><a href="https://www.mapbox.com/map-feedback/" target="_blank">Improve this map</a></strong>';
+function mapboxStyle(styleId) {
+return L.tileLayer('https://api.mapbox.com/styles/v1/mapbox/' + styleId +
+'/tiles/{z}/{x}/{y}?access_token=' + mapboxToken, {
+attribution: mapboxAttribution,
+tileSize: 512,
+zoomOffset: -1,
+maxZoom: 18,
+minZoom: 10
+});
+}
+function outlineStyle(feature) {
+return { color: "#000", weight: 3, fill: false };
+}
+var rrcrossingIcon = L.icon({
+iconUrl: 'rrcrossing.png',
+iconSize: [32, 32],
+iconAnchor: [16, 16],
+popupAnchor: [0, -16]
+});
+function onEachCrossing(feature, layer) {
+layer.bindPopup(
+'<b>' + feature.properties["Street"] + '</b><br>' +
+feature.properties["Railroad"]
+);
+}
+function crossingMarker(feature, latlng) {
+return L.marker(latlng, {icon: rrcrossingIcon, alt: feature.properties["Street"]});
+}
+var map = L.map('map', {
+center: [41.8438,-87.7589],
+zoom: 14
+});
+var light = mapboxStyle('light-v11').addTo(map);
+var streets = mapboxStyle('streets-v12');
+var satellite = mapboxStyle('satellite-streets-v12');
+function getColor(value) {
+return value > 20 ? '#54278f':
+value > 15  ? '#756bb1':
+value > 10  ? '#9e9ac8':
+value > 5  ? '#cbc9e2':
+'#f2f0f7';
+}
+function bgStyle(feature){
+return {
+fillColor: getColor(feature.properties["Percent 65 and older"]),
+weight: 1,
+opacity: 1,
+color: 'gray',
+fillOpacity: 0.9
+};
+}
+function onEachBG(feature, layer) {
+layer.bindPopup(
+'<b>' + feature.properties["Census area"] + '</b><br>' +
+feature.properties["Percent 65 and older"] + '% age 65 and older'
+);
+}
+var bgLayer = L.geoJson(ciceroblockgroup65plus, {style: bgStyle, onEachFeature: onEachBG});
+function getHue(value) {
+return value > 80 ? '#993404':
+value > 65  ? '#d95f0e':
+value > 50  ? '#fe9929':
+value > 25  ? '#fed98e':
+'#ffffd4';
+}
+function ybStyle(feature){
+return {
+fillColor: getHue(feature.properties["Percent of houses built in 1939 and before"]),
+weight: 1,
+opacity: 1,
+color: 'gray',
+fillOpacity: 0.9
+};
+}
+function onEachYB(feature, layer) {
+layer.bindPopup(
+'<b>' + feature.properties["Census area"] + '</b><br>' +
+feature.properties["Percent of houses built in 1939 and before"] + '% built in 1939 or before'
+);
+}
+var ybLayer = L.geoJson(ciceroblockgrouppre1939, {style: ybStyle, onEachFeature: onEachYB});
+var schoolIcon = L.icon({
+iconUrl: 'school.png',
+iconSize: [32, 32],
+iconAnchor: [16, 16],
+popupAnchor: [0, -16]
+});
+function onEachSchool(feature, layer) {
+layer.bindPopup(
+'<b>' + feature.properties["School"] + '</b>'
+);
+}
+var schoolLayer = L.geoJson(ciceroschools, {
+pointToLayer: function (feature, latlng) {
+return L.marker(latlng, {icon: schoolIcon, alt: feature.properties["School"]});
+},
+onEachFeature: onEachSchool
+});
+map.createPane('outlinePane');
+map.getPane('outlinePane').style.zIndex = 450;
+map.getPane('outlinePane').style.pointerEvents = 'none';
+var cicero = L.geoJson(data, {style: outlineStyle, interactive: false, pane: 'outlinePane'}).addTo(map);
+map.fitBounds(cicero.getBounds());
+var legend = L.control({position: 'bottomleft'});
+legend.onAdd = function (map) {
+var div = L.DomUtil.create('div', 'legend'),
+grades = [0, 5, 10, 15, 20];
+div.innerHTML = '<b>Percent of people age <br> 65 and older <br> 2024 <br></b>';
+for (var i = 0; i < grades.length; i++) {
+div.innerHTML +=
+'<i style="background:' + getColor(grades[i] + 1) + '"></i>' +
+grades[i] + '%' + (grades[i + 1] ? '&ndash;' + grades[i + 1] + '%<br>' : '+');
+}
+return div;
+};
+var legendYB = L.control({position: 'bottomleft'});
+legendYB.onAdd = function (map) {
+var div = L.DomUtil.create('div', 'legend'),
+grades = [0, 25, 50, 65, 80];
+div.innerHTML = '<b>Percent of housing built <br> 1939 or earlier <br> 2024 <br></b>';
+for (var i = 0; i < grades.length; i++) {
+div.innerHTML +=
+'<i style="background:' + getHue(grades[i] + 1) + '"></i>' +
+grades[i] + '%' + (grades[i + 1] ? '&ndash;' + grades[i + 1] + '%<br>' : '+');
+}
+return div;
+};
+var basemaps = {
+"Mapbox Light": light,
+"Mapbox Streets": streets,
+"Satellite with streets": satellite
+};
+var overlaymaps = {
+"Age 65 and older": bgLayer,
+"Built in 1939 and before": ybLayer,
+"Cicero schools": schoolLayer
+};
+L.control.layers(basemaps, overlaymaps).addTo(map);
+map.on('overlayadd', function (eventLayer) {
+if (eventLayer.name === 'Age 65 and older') { legend.addTo(map); }
+if (eventLayer.name === 'Built in 1939 and before') { legendYB.addTo(map); }
+});
+map.on('overlayremove', function (eventLayer) {
+if (eventLayer.name === 'Age 65 and older') { map.removeControl(legend); }
+if (eventLayer.name === 'Built in 1939 and before') { map.removeControl(legendYB); }
+});
+var map2 = L.map('map2', {
+center: [41.8438,-87.7589],
+zoom: 14
+});
+var light2 = mapboxStyle('light-v11').addTo(map2);
+var streets2 = mapboxStyle('streets-v12');
+var satellite2 = mapboxStyle('satellite-streets-v12');
+var crossingLayer2 = L.geoJson(cicerorailroadcrossings, {pointToLayer: crossingMarker, onEachFeature: onEachCrossing});
+map2.createPane('outlinePane');
+map2.getPane('outlinePane').style.zIndex = 450;
+map2.getPane('outlinePane').style.pointerEvents = 'none';
+var cicero2 = L.geoJson(data, {style: outlineStyle, interactive: false, pane: 'outlinePane'}).addTo(map2);
+map2.fitBounds(cicero2.getBounds());
+var isoProfile = 'driving';
+var isoTimes = [2, 4];
+var isoSteps = isoTimes.map(function (minutes) {
+var miles = (minutes - 0.65) / 1.7;
+return { minutes: minutes, miles: miles, meters: Math.round(miles * 1609.344) };
+});
+var isoPoints = [
+{ name: 'Engine 1', latlng: [41.85824467301659, -87.76371594582407], color: '#1f78b4' },
+{ name: 'Engine 2', latlng: [41.84549550316552, -87.75683348631618], color: '#33a02c' },
+{ name: 'Engine 3', latlng: [41.83151967130784, -87.75941163172811], color: '#74add1' }
+];
+map2.createPane('isoPane');
+map2.getPane('isoPane').style.zIndex = 430;
+var isoLayers = {};
+var isoGroups = isoSteps.map(function (step) {
+return isoPoints.map(function (pt) {
+var group = L.layerGroup();
+isoLayers[step.minutes + ' min emergency response: ' + pt.name] = group;
+return group;
+});
+});
+var ciceroFC = data.type === 'FeatureCollection' ? data :
+turf.featureCollection([data.type === 'Feature' ? data : turf.feature(data)]);
+var ciceroShape = ciceroFC.features.length === 1 ? ciceroFC.features[0] : turf.union(ciceroFC);
+var isoMetersList = isoSteps.map(function (step) { return step.meters; }).join(',');
+Promise.all(isoPoints.map(function (pt) {
+var url = 'https://api.mapbox.com/isochrone/v1/mapbox/' + isoProfile + '/' +
+pt.latlng[1] + ',' + pt.latlng[0] +
+'?contours_meters=' + isoMetersList +
+'&polygons=true&denoise=1' +
+'&access_token=' + mapboxToken;
+return fetch(url)
+.then(function (response) {
+if (!response.ok) { throw new Error('Mapbox returned ' + response.status); }
+return response.json();
+})
+.catch(function (err) {
+console.error('Isochrone failed for ' + pt.name + ':', err);
+return null;
+});
+})).then(function (results) {
+results.forEach(function (geojson, p) {
+var pt = isoPoints[p];
+if (!geojson || !geojson.features) { return; }
+isoSteps.forEach(function (step, s) {
+var feature = geojson.features.filter(function (f) {
+return f.properties.contour === step.meters;
+})[0];
+if (!feature) {
+feature = geojson.features.slice().sort(function (a, b) {
+return a.properties.contour - b.properties.contour;
+})[s];
+}
+if (feature) {
+var area = turf.intersect(turf.featureCollection([feature, ciceroShape]));
+if (area) {
+L.geoJson(area, {
+pane: 'isoPane',
+style: s === 0 ?
+{ color: pt.color, weight: 3, fillColor: pt.color, fillOpacity: 0.35 } :
+{ color: pt.color, weight: 3, dashArray: '6 4', fillColor: pt.color, fillOpacity: 0.15 },
+onEachFeature: function (f, layer) {
+layer.bindPopup('<b>' + pt.name + '</b><br>' +
+step.minutes + '-minute emergency response area<br>' +
+step.miles.toFixed(2) + ' mi by road (ISO formula)');
+}
+}).addTo(isoGroups[s][p]);
+}
+}
+L.marker(pt.latlng, {alt: pt.name, title: pt.name})
+.bindPopup('<b>' + pt.name + '</b>').addTo(isoGroups[s][p]);
+});
+});
+});
+var legendIso = L.control({position: 'bottomleft'});
+legendIso.onAdd = function (map) {
+var div = L.DomUtil.create('div', 'legend');
+div.innerHTML = '<b>Emergency response <br> travel areas <br></b>';
+for (var i = 0; i < isoPoints.length; i++) {
+div.innerHTML +=
+'<i style="background:' + isoPoints[i].color + '"></i>' +
+isoPoints[i].name + '<br>';
+}
+div.innerHTML += 'Solid outline: 2 min (0.79 mi)<br>Dashed outline: 4 min (1.97 mi)';
+return div;
+};
+var basemaps2 = {
+"Mapbox Light": light2,
+"Mapbox Streets": streets2,
+"Satellite with streets": satellite2
+};
+var overlaymaps2 = {};
+for (var isoName in isoLayers) { overlaymaps2[isoName] = isoLayers[isoName]; }
+overlaymaps2["At grade railroad crossings"] = crossingLayer2;
+var isoActive = 0;
+L.control.layers(basemaps2, overlaymaps2).addTo(map2);
+map2.on('overlayadd', function (eventLayer) {
+if (eventLayer.name.indexOf('emergency response') > -1) {
+isoActive = isoActive + 1;
+legendIso.addTo(map2);
+}
+});
+map2.on('overlayremove', function (eventLayer) {
+if (eventLayer.name.indexOf('emergency response') > -1) {
+isoActive = isoActive - 1;
+if (isoActive == 0) { map2.removeControl(legendIso); }
+}
+});
+</script>
+</body>
+</html>

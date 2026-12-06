@@ -1,0 +1,30 @@
+var ciceroschools = {
+"type": "FeatureCollection",
+"name": "ciceroschools",
+"crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+"features": [
+{"type":"Feature","properties":{"School":"Our Lady of the Mount School"},"geometry":{"type":"Point","coordinates":[-87.776677779253859,41.846731351150034]}},
+{"type":"Feature","properties":{"School":"J. Sterling Morton East High School"},"geometry":{"type":"Point","coordinates":[-87.77176186234999,41.846313742540246]}},
+{"type":"Feature","properties":{"School":"Our Lady of Charity School"},"geometry":{"type":"Point","coordinates":[-87.767513631163155,41.826284533970089]}},
+{"type":"Feature","properties":{"School":"Abe Lincoln Elementary School"},"geometry":{"type":"Point","coordinates":[-87.774915544624704,41.828000221351282]}},
+{"type":"Feature","properties":{"School":"DCN Christian Academy"},"geometry":{"type":"Point","coordinates":[-87.772952629654682,41.83359585522637]}},
+{"type":"Feature","properties":{"School":"Warren Park School"},"geometry":{"type":"Point","coordinates":[-87.774984245261024,41.864545913126932]}},
+{"type":"Feature","properties":{"School":"Saint Frances of Rome School"},"geometry":{"type":"Point","coordinates":[-87.773465877633313,41.860703386972254]}},
+{"type":"Feature","properties":{"School":"McKinley Elementary School"},"geometry":{"type":"Point","coordinates":[-87.772082725124605,41.862075823028903]}},
+{"type":"Feature","properties":{"School":"Daniel Burnham Elementary School"},"geometry":{"type":"Point","coordinates":[-87.771867125656925,41.857466800478875]}},
+{"type":"Feature","properties":{"School":"J. Sterling Morton Freshman Center"},"geometry":{"type":"Point","coordinates":[-87.760314069431061,41.856874023139646]}},
+{"type":"Feature","properties":{"School":"J. Sterling Morton Alternative High School"},"geometry":{"type":"Point","coordinates":[-87.759865761262091,41.854882207872663]}},
+{"type":"Feature","properties":{"School":"Unity Junior High School"},"geometry":{"type":"Point","coordinates":[-87.756774705961377,41.852727587642434]}},
+{"type":"Feature","properties":{"School":"Saint Anthony Catholic School"},"geometry":{"type":"Point","coordinates":[-87.748603463157139,41.86009866382544]}},
+{"type":"Feature","properties":{"School":"Theodore Roosevelt Elementary School"},"geometry":{"type":"Point","coordinates":[-87.750030971824586,41.859843561932415]}},
+{"type":"Feature","properties":{"School":"Sherlock Elementary School"},"geometry":{"type":"Point","coordinates":[-87.758528906407093,41.849734315717875]}},
+{"type":"Feature","properties":{"School":"Cicero Elementary School"},"geometry":{"type":"Point","coordinates":[-87.747683593639422,41.84896861071465]}},
+{"type":"Feature","properties":{"School":"Goodwin Elementary School"},"geometry":{"type":"Point","coordinates":[-87.772929906603892,41.842818691001966]}},
+{"type":"Feature","properties":{"School":"Woodbine Elementary School"},"geometry":{"type":"Point","coordinates":[-87.749616052713307,41.838149595054411]}},
+{"type":"Feature","properties":{"School":"Woodrow Wilson Elementary School"},"geometry":{"type":"Point","coordinates":[-87.766852065412891,41.848696880488703]}},
+{"type":"Feature","properties":{"School":"Columbus Elementary School"},"geometry":{"type":"Point","coordinates":[-87.759941522705745,41.835904071216738]}},
+{"type":"Feature","properties":{"School":"Drexel Elementary School"},"geometry":{"type":"Point","coordinates":[-87.75894794148094,41.826866001405477]}},
+{"type":"Feature","properties":{"School":"Liberty Elementary School"},"geometry":{"type":"Point","coordinates":[-87.749051403907771,41.864279223282132]}},
+{"type":"Feature","properties":{"School":"Morton College"},"geometry":{"type":"Point","coordinates":[-87.760613732859341,41.823644336415349]}}
+]
+}
